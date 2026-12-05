@@ -1,6 +1,6 @@
 {
   "name": "@uiwwsw/workbox",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "description": "Offline fallback page for when your server is down: generates a service worker that shows a pre-cached static HTML outage page on network errors, timeouts or HTTP 5xx. Zero dependencies. Not affiliated with Google Workbox.",
   "type": "module",
   "engines": {

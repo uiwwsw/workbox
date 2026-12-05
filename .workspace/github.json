@@ -1,4 +1,4 @@
 {
-  "description": "Generates, at build time, a service worker that shows a pre-cached static HTML page when a navigation fails (network error, timeout or HTTP 5xx). One JSON config, zero dependencies. Not affiliated with Google Workbox.",
+  "description": "Offline fallback page for when your server is down: generates, at build time, a service worker that shows a pre-cached static HTML page on network errors, timeouts or HTTP 5xx. One JSON config, zero dependencies. Not affiliated with Google Workbox.",
   "homepage": "https://www.npmjs.com/package/@uiwwsw/workbox"
 }

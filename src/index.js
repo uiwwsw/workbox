@@ -38,6 +38,9 @@ function runtime(config) {
         if (!response.ok || response.type === 'opaque' || (value === config.fallback && !response.headers.get('content-type')?.includes('text/html'))) {
           throw new Error('Fallback assets must be public, successful responses; fallback must be HTML');
         }
+        // Drain each body as it arrives. Chrome can queue the next install
+        // request until a previous body is consumed. Keep the original for put().
+        await response.clone().arrayBuffer();
         return [absolute(value), response];
       }));
       const cache = await caches.open(config.cacheName);

@@ -88,6 +88,25 @@ test('explicit assets are available offline', async () => {
   assert.ok(await sw.navigate({ pathname: '/offline.css', mode: 'no-cors' }));
   assert.equal(await sw.navigate({ pathname: '/private.json', mode: 'cors' }), undefined);
 });
+test('installation consumes pending bodies before the fourth asset can start', { timeout: 3000 }, async () => {
+  const sw = setup({ assets: ['/retry.js', '/offline.css', '/font.woff2'] });
+  let release;
+  const slot = new Promise(resolve => { release = resolve; });
+  sw.setNetwork(async request => {
+    if (request.url.endsWith('.woff2')) await slot;
+    const response = new Response('offline', { headers: { 'content-type': 'text/html' } });
+    const clone = response.clone.bind(response);
+    response.clone = () => {
+      const copy = clone();
+      const read = copy.arrayBuffer.bind(copy);
+      copy.arrayBuffer = async () => { const data = await read(); release(); return data; };
+      return copy;
+    };
+    return response;
+  });
+  await sw.lifecycle('install');
+  assert.equal([...sw.stores.values()][0].size, 4);
+});
 test('invalid and cross-origin paths fail before generating', () => {
   for (const fallback of ['https://evil.test/', '//evil.test/', '/a/../secret', '/x?token=x', '/%2e%2e/x']) {
     assert.throws(() => createWorker({ fallback }));
